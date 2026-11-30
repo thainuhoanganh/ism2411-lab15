@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 
 df = pd.read_csv('data/clean_sales.csv', parse_dates=['order_date'])
 
+# Q1: Revenue by Region
+# Business Question: Which region generates the highest total revenue?
 print('--- Exercise 1 ---')
 rev_by_region = df.groupby('region')['revenue'].sum().reset_index().sort_values(by='revenue', ascending=False)
 print(rev_by_region)
@@ -16,6 +18,8 @@ plt.close()
 # South is the top-performing region with $605454.95 in total revenue
 
 
+# Q2: Monthly Revenue Trend
+# Business Question: How does total revenue trend across all 12 months, and which month peaks?
 print('--- Exercise 2 ---')
 df['month'] = df['order_date'].dt.month
 monthly_rev = df.groupby('month')['revenue'].sum().reset_index()
@@ -29,6 +33,9 @@ plt.ylabel('Total Revenue ($)')
 plt.savefig('charts/q2_monthly_trend.png', dpi = 150, bbox_inches = 'tight')
 plt.close()
 
+
+# Q3: Order Size Distribution
+# Business Question: What is the distribution of order revenue sizes, and is it skewed?
 print('--- Exercise 3 ---')
 print('Mean:', df['revenue'].mean())
 print('Median:', df['revenue'].median())
@@ -39,9 +46,12 @@ plt.xlabel('Order Revenue ($)')
 plt.ylabel('Frequency')
 plt.savefig('charts/q3_order_distribution.png', dpi=150, bbox_inches='tight')
 plt.close()
-#The distribution is right-skewed because the mean(409.32) is much bigger than the median($144.99),
-#meaning a business analyst should use the median to represent a typical order without distortion from high-value outliers
+# The distribution is right-skewed because the mean(409.32) is much bigger than the median($144.99),
+# meaning a business analyst should use the median to represent a typical order without distortion from high-value outliers
 
+
+# Q4: Custom Chart - Revenue by Product Category
+# Business Question: Which product category generates the highest total revenue?
 print('--- Exercise 4 ---')
 rev_by_cat = df.groupby('product_category')['revenue'].sum().reset_index().sort_values(by='revenue', ascending = False)
 print(rev_by_cat)
@@ -54,3 +64,27 @@ plt.xticks(rotation=15)
 plt.savefig('charts/q4_custom.png', dpi=150, bbox_inches='tight')
 plt.close()
 # Justification: A bar chart is appropriate because we are comparing total revenue across discrete product categories
+
+
+# Q5: Seaborn Comparison - Revenue by Region
+# Business Question: How does average order revenue compare across regions using Seaborn?
+print('--- Exercise 5 ---')
+import seaborn as sns 
+
+sns.barplot(data=df, x = 'region', y='revenue', order=rev_by_region['region'])
+plt.title('Revenue by Region (Seaborn)')
+plt.xlabel('Region')
+plt.ylabel('Average Revenue($)')
+plt.savefig('charts/q5_seaborn.png', dpi=150, bbox_inches='tight')
+plt.close()
+#Seaborn requires less code because it automatically aggregates the data without a seperate grouby() step, 
+#and it displays confident interval error bars while plotting the mean by default instead of the sum
+
+
+# Q6: Multiple aggregations
+# Business Question: Which region has the highest order volume and which has the highest average order value?
+print('--- Exercise 6 ---')
+region_agg = df.groupby('region').agg(total_revenue=('revenue','sum'), order_count=('order_id','count')).reset_index()
+region_agg['avg_order_value'] = region_agg['total_revenue'] / region_agg['order_count']
+print(region_agg)
+# South has the most orders (1465), while North has the highest average order value ($454.00)
