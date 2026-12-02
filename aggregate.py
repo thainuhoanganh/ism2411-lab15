@@ -12,20 +12,30 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv('data/clean_sales.csv', parse_dates=['order_date'])
-
 # Exercise 1: Revenue by Region
 # Business Question: Which region generates the highest total revenue?
 print('--- Exercise 1 ---')
-rev_by_region = df.groupby('region')['revenue'].sum().reset_index().sort_values(by='revenue', ascending=False)
-print(rev_by_region)
+df = pd.read_csv('data/clean_sales.csv', parse_dates=['order_date'])
 
-plt.bar(rev_by_region['region'], rev_by_region['revenue'], color=['#1f77b4', '#4a90e2', '#7fb3d5', '#a9cce3'])
+print(df.groupby('region')['revenue'].sum().reset_index())
+
+print(df.info())
+
+by_region = df.groupby('region').agg({'revenue':'sum', 'order_id':'count'}).reset_index()
+by_region['aov']=by_region['revenue'] / by_region['order_id'] # calculating average order value (aov)
+print(by_region.sort_values('aov', ascending = False))
+
+by_region = (df.groupby('region')['revenue'].sum().reset_index().sort_values('revenue', ascending = False))
+print(by_region)
+
+plt.figure(figsize=(10,5))
+plt.bar(by_region['region'], by_region['revenue'], color=['#1f77b4', '#4a90e2', '#7fb3d5', '#a9cce3'])
 plt.title('Total Revenue by Region')
 plt.xlabel('Region')
-plt.ylabel('Total Revenue ($)')
-plt.savefig('charts/q1_revenue_by_region.png', dpi=150, bbox_inches='tight')
-plt.close()
+plt.ylabel('Revenue ($)')
+plt.tight_layout()
+plt.savefig('charts/q1_revenue_by_region.png', dpi=150)
+plt.show()
 # South is the top-performing region with $605454.95 in total revenue
 
 
@@ -36,13 +46,15 @@ df['month'] = df['order_date'].dt.month
 monthly_rev = df.groupby('month')['revenue'].sum().reset_index()
 print(monthly_rev)
 
-plt.plot(monthly_rev['month'], monthly_rev['revenue'], marker ='o')
+plt.figure(figsize=(10,5))
+plt.plot(monthly_rev['month'], monthly_rev['revenue'], marker ='o', linewidth= 2, color =  '#4a90e2')
 plt.xticks(range(1,13))
 plt.title('Monthly Revenue Trend')
 plt.xlabel('Month')
-plt.ylabel('Total Revenue ($)')
-plt.savefig('charts/q2_monthly_trend.png', dpi = 150, bbox_inches = 'tight')
-plt.close()
+plt.ylabel('Revenue ($)')
+plt.tight_layout()
+plt.savefig('charts/q2_monthly_trend.png', dpi = 150)
+plt.show()
 # December (Month 12) is the peak month with $199,684.11 in revenue, which is 26.1% above the monthly average
 
 
@@ -56,8 +68,9 @@ plt.hist(df['revenue'], bins = 20, edgecolor= 'black' )
 plt.title('Distribution of Order Revenue')
 plt.xlabel('Order Revenue ($)')
 plt.ylabel('Frequency')
-plt.savefig('charts/q3_order_distribution.png', dpi=150, bbox_inches='tight')
-plt.close()
+plt.tight_layout() 
+plt.savefig('charts/q3_order_distribution.png', dpi=150)
+plt.show()
 # The distribution is right-skewed because the mean(409.32) is much bigger than the median($144.99),
 # meaning a business analyst should use the median to represent a typical order without distortion from high-value outliers
 
@@ -73,8 +86,9 @@ plt.title('Total Revenue by Product Category')
 plt.xlabel('Product Category')
 plt.ylabel('Total Revenue ($)')
 plt.xticks(rotation=15)
-plt.savefig('charts/q4_custom.png', dpi=150, bbox_inches='tight')
-plt.close()
+plt.tight_layout() 
+plt.savefig('charts/q4_custom.png', dpi=150)
+plt.show()
 # A bar chart is appropriate because we are comparing total revenue across discrete product categories
 
 
@@ -83,12 +97,13 @@ plt.close()
 print('--- Exercise 5 ---')
 import seaborn as sns 
 
-sns.barplot(data=df, x = 'region', y='revenue', order=rev_by_region['region'])
+sns.barplot(data=df, x = 'region', y='revenue', order=by_region['region'])
 plt.title('Revenue by Region (Seaborn)')
 plt.xlabel('Region')
 plt.ylabel('Average Revenue($)')
-plt.savefig('charts/q5_seaborn.png', dpi=150, bbox_inches='tight')
-plt.close()
+plt.tight_layout() 
+plt.savefig('charts/q5_seaborn.png', dpi=150)
+plt.show()
 # Seaborn requires less code because it automatically aggregates the data without a seperate grouby() step, 
 # and it displays confident interval error bars while plotting the mean by default instead of the sum
 
