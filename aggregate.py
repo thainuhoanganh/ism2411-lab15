@@ -12,7 +12,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# Exercise 1: Revenue by Region
+# ## Exercise 1: Revenue by Region
 # Business Question: Which region generates the highest total revenue?
 print('--- Exercise 1 ---')
 df = pd.read_csv('data/clean_sales.csv', parse_dates=['order_date'])
@@ -29,7 +29,7 @@ by_region = (df.groupby('region')['revenue'].sum().reset_index().sort_values('re
 print(by_region)
 
 plt.figure(figsize=(10,5))
-plt.bar(by_region['region'], by_region['revenue'], color=['#1f77b4', '#4a90e2', '#7fb3d5', '#a9cce3'])
+plt.bar(by_region['region'], by_region['revenue'], color = '#7fb3d5')
 plt.title('Total Revenue by Region')
 plt.xlabel('Region')
 plt.ylabel('Revenue ($)')
@@ -39,7 +39,7 @@ plt.show()
 # South is the top-performing region with $605454.95 in total revenue
 
 
-# Exercise 2: Monthly Revenue Trend
+# ## Exercise 2: Monthly Revenue Trend
 # Business Question: How does total revenue trend across all 12 months, and which month peaks?
 print('--- Exercise 2 ---')
 df['month'] = df['order_date'].dt.month
@@ -58,12 +58,13 @@ plt.show()
 # December (Month 12) is the peak month with $199,684.11 in revenue, which is 26.1% above the monthly average
 
 
-# Exercise 3: Order Size Distribution
+# ## Exercise 3: Order Size Distribution
 # Business Question: What is the distribution of order revenue sizes, and is it skewed?
 print('--- Exercise 3 ---')
 print('Mean:', df['revenue'].mean())
 print('Median:', df['revenue'].median())
 
+plt.figure(figsize=(10,5))
 plt.hist(df['revenue'], bins = 20, edgecolor= 'black' )
 plt.title('Distribution of Order Revenue')
 plt.xlabel('Order Revenue ($)')
@@ -75,12 +76,13 @@ plt.show()
 # meaning a business analyst should use the median to represent a typical order without distortion from high-value outliers
 
 
-# Exercise 4: Custom Chart - Revenue by Product Category
+# ## Exercise 4: Custom Chart - Revenue by Product Category
 # Business Question: Which product category generates the highest total revenue?
 print('--- Exercise 4 ---')
 rev_by_cat = df.groupby('product_category')['revenue'].sum().reset_index().sort_values(by='revenue', ascending = False)
 print(rev_by_cat)
 
+plt.figure(figsize=(10,5))
 plt.bar(rev_by_cat['product_category'], rev_by_cat['revenue'])
 plt.title('Total Revenue by Product Category')
 plt.xlabel('Product Category')
@@ -92,23 +94,24 @@ plt.show()
 # A bar chart is appropriate because we are comparing total revenue across discrete product categories
 
 
-# Exercise 5: Seaborn Comparison - Revenue by Region
+# ## Exercise 5: Seaborn Comparison - Revenue by Region
 # Business Question: How does average order revenue compare across regions using Seaborn?
 print('--- Exercise 5 ---')
 import seaborn as sns 
 
+plt.figure(figsize=(10,5))
 sns.barplot(data=df, x = 'region', y='revenue', order=by_region['region'])
 plt.title('Revenue by Region (Seaborn)')
 plt.xlabel('Region')
 plt.ylabel('Average Revenue($)')
 plt.tight_layout() 
-plt.savefig('charts/q5_seaborn.png', dpi=150)
+plt.savefig('charts/q1_revenue_by_region.png', dpi=150)
 plt.show()
-# Seaborn requires less code because it automatically aggregates the data without a seperate grouby() step, 
-# and it displays confident interval error bars while plotting the mean by default instead of the sum
+# Seaborn requires less code because it automatically aggregates the data without a seperate groupby() step, 
+# and it displays confidence interval error bars while plotting the mean by default instead of the sum
 
 
-# Exercise 6: Multiple aggregations
+# ## Exercise 6: Multiple aggregations
 # Business Question: Which region has the highest order volume and which has the highest average order value?
 print('--- Exercise 6 ---')
 region_agg = df.groupby('region').agg(total_revenue=('revenue','sum'), order_count=('order_id','count')).reset_index()
